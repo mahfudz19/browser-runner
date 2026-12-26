@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
     && pip install --no-cache-dir -r requirements.txt \
     && python -m playwright install --with-deps chromium
 
-COPY app.py .
+COPY src/app.py src/worker.py src/tasks.py ./src/
 
 EXPOSE 8080
-CMD ["python", "app.py"]
+CMD ["python", "src/app.py"]
