@@ -77,7 +77,11 @@ def handle_linkedin_apply(data: dict) -> tuple[int, dict]:
             page = context.new_page()
             page.goto(apply_url, wait_until="domcontentloaded", timeout=30000)
 
-            if any(x in page.url for x in ("/login", "/uas/login", "/checkpoint")):
+            if any(x in page.url for x in ("/login", "/uas/login", "/checkpoint", "/authwall")):
+                return 200, {"ok": False, "result": "session_expired", "questions": [], "message": "LinkedIn session expired"}
+
+            # Jika muncul tombol Sign in dan tidak ada nav akun login, berarti cookie tidak valid
+            if page.locator("a[href*='/login'], a.nav__button-secondary:has-text('Sign in')").count() > 0 and page.locator(".global-nav__me").count() == 0:
                 return 200, {"ok": False, "result": "session_expired", "questions": [], "message": "LinkedIn session expired"}
 
             easy_btn = page.locator("button.jobs-apply-button, button:has-text('Easy Apply')").first
